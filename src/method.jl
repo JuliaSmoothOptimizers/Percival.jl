@@ -125,7 +125,7 @@ Notably, you can access, and modify, the following:
   - `stats.primal_feas`: norm of the feasibility residual;
   - `stats.iter`: current iteration counter;
   - `stats.objective`: current objective function value;
-  - `stats.multipliers`: current estimate of Lagrange multiplier associated with the equality constraint;
+  - `stats.multipliers`: current estimate of the multipliers for the NLPModels Lagrangian `f + yᵀc`.
   - `stats.status`: current status of the algorithm. Should be `:unknown` unless the algorithm has attained a stopping criterion. Changing this to anything will stop the algorithm, but you should use `:user` to properly indicate the intention.
   - `stats.elapsed_time`: elapsed time in seconds.
 
@@ -266,12 +266,13 @@ function reinit!(al_nlp::AugLagModel{M, T, V}, model::M, fx::T, μ::T, x::V, y::
   al_nlp.store_Jv .= zero(T)
   al_nlp.store_Jtv .= zero(T)
   al_nlp.fx = fx
-  al_nlp.y .= y
+  # Convert the multiplier from the NLPModels convention to the one used by AugLagModel.
+  al_nlp.y .= .-y
   al_nlp.x .= x
   al_nlp.μ = μ
   cons!(model, x, al_nlp.cx)
   al_nlp.cx .-= model.meta.lcon
-  al_nlp.μc_y .= μ .* al_nlp.cx .- y
+  al_nlp.μc_y .= μ .* al_nlp.cx .- al_nlp.y
   al_nlp
 end
 
@@ -346,7 +347,7 @@ function SolverCore.solve!(
   y = solver.y
   if inity
     cgls!(solver.cgls_workspace, Jx', gx, verbose = cgls_verbose)
-    y = solver.cgls_workspace.x
+    y .= .-solver.cgls_workspace.x
   else
     y .= nlp.meta.y0
   end
@@ -358,7 +359,7 @@ function SolverCore.solve!(
   # stationarity measure
   jtprod!(nlp, x, y, solver.Jtv)
   gL = solver.gL
-  gL .= gx .- solver.Jtv
+  gL .= gx .+ solver.Jtv
   gL .*= -1
   project_step!(gp, x, gL, nlp.meta.lvar, nlp.meta.uvar) # Proj(x - gL) - x
   normgp = norm(gp)
@@ -438,7 +439,8 @@ function SolverCore.solve!(
       update_y!(al_nlp)
       η = max(η / al_nlp.μ^α₁, ϵp)
       ω = max(ω / al_nlp.μ, ω_min)
-      set_constraint_multipliers!(stats, al_nlp.y)
+      y .= .-al_nlp.y
+      set_constraint_multipliers!(stats, y)
       :update_y
     else
       update_μ!(al_nlp, μ_up * al_nlp.μ)
