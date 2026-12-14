@@ -14,11 +14,20 @@ NLPModelsModifiers = "e01155f1-5c6f-4375-a9d8-616dd036575f"
 SolverCore = "ff4d7338-4cf1-434d-91df-b86cb86fb843"
 SolverTools = "b5612192-2639-5dc1-abfe-fbedd65fab29"
 
+[weakdeps]
+MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
+NLPModelsJuMP = "792afdf1-32c1-5681-94e0-d7bf7a5df49e"
+
+[extensions]
+PercivalNLPModelsJuMPExt = ["MathOptInterface", "NLPModelsJuMP"]
+
 [compat]
 JSOSolvers = "0.14"
 Krylov = "0.10"
 LinearOperators = "2"
+MathOptInterface = "1.56"
 NLPModels = "0.21"
+NLPModelsJuMP = "0.16"
 NLPModelsModifiers = "0.7, 0.8"
 SolverCore = "0.3"
 SolverTools = "0.9,0.10"
@@ -26,10 +35,12 @@ julia = "1.10"
 
 [extras]
 ADNLPModels = "54578032-b7ea-4c30-94aa-7cbd1cce6c9a"
+MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
+NLPModelsJuMP = "792afdf1-32c1-5681-94e0-d7bf7a5df49e"
 NLPModelsTest = "7998695d-6960-4d3a-85c4-e1bceb8cd856"
 SolverTest = "4343dc35-3317-4c6e-8877-f0cc8502c90e"
 SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["ADNLPModels", "NLPModelsTest", "SolverTest", "SparseArrays", "Test"]
+test = ["ADNLPModels", "MathOptInterface", "NLPModelsJuMP", "NLPModelsTest", "SolverTest", "SparseArrays", "Test"]
