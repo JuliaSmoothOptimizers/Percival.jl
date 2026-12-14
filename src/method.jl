@@ -466,9 +466,14 @@ function SolverCore.solve!(
     set_time!(stats, time() - start_time)
     rem_eval = max_eval - neval_obj(nlp)
     solved = normgp ≤ ϵd && normcx ≤ ϵp
-    jtprod!(nlp, al_nlp.x, al_nlp.cx, solver.Jtv)
     penalty_too_large = al_nlp.μ > 1 / eps(T)
-    infeasible = penalty_too_large && norm(solver.Jtv) < √ϵp * normcx
+    infeasible = false
+    if penalty_too_large
+      # Stationarity of the constraint violation is relative to the variable bounds.
+      jtprod!(nlp, al_nlp.x, al_nlp.cx, solver.Jtv)
+      project_step!(gp, al_nlp.x, solver.Jtv, nlp.meta.lvar, nlp.meta.uvar, -one(T))
+      infeasible = norm(gp) < √ϵp * normcx
+    end
 
     verbose > 0 &&
       mod(stats.iter, verbose) == 0 &&
