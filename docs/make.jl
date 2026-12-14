@@ -1,5 +1,6 @@
 ENV["GKSwstype"] = "100"
 using Documenter, Percival
+import NLPModelsJuMP
 
 pages = ["Introduction" => "index.md", "Benchmark" => "benchmark.md", "Reference" => "reference.md"]
 
